@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Fort Archive
-// @version      1.10
+// @version      1.11
 // @description  View lots of posts at once.
 // @author       Aki108
 // @match        https://www.pillowfort.social/*
@@ -180,6 +180,7 @@
         if (page === 1) return;
         if (page === undefined || isNaN(page)) page = 1;
         $.getJSON(`${url}?p=${page}`, function(data) {
+            console.log("loading community page", page);
             if (data.posts.length) {
                 lastSuccessful = lastSuccessful < page || lastSuccessful === undefined ? page : lastSuccessful;
                 if (initial) {
@@ -922,10 +923,17 @@
     function downloadMessageThread_avytegoo(id) {
         let url = `https://www.pillowfort.social/messages/${id}/json`;
         $.getJSON(url, function(data) {
-            data.messages = data.messages.map(function(message) {
-                if (message.content) message.content = downloadFormatTextbody_avytegoo(message.content);
-                return message;
-            });
+            try {
+                data.messages = data.messages.map(function(message) {
+                    if (message === null) return {};
+                    if (message.content) message.content = downloadFormatTextbody_avytegoo(message.content);
+                    return message;
+                });
+            } catch (e) {
+                console.log("error on:", url);
+                console.error(e);
+            }
+
             let fileLink = document.createElement("script");
             fileLink.type = "text/javascript";
             fileLink.innerHTML = `
