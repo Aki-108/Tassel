@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Fort Archive
-// @version      1.12
+// @version      1.13
 // @description  View lots of posts at once.
 // @author       Aki108
 // @match        https://www.pillowfort.social/*
@@ -177,10 +177,6 @@
     }
 
     function findLastPage2_avytegoo(url, initial, page = undefined, lastSuccessful = undefined, lastUnsuccessful = undefined) {
-        if (page === 1) {
-            console.error("stopped community pages at 1");
-            return;
-        }
         if (page === undefined || isNaN(page)) page = 1;
         $.getJSON(`${url}?p=${page}`, function(data) {
             console.log("loading community page", page);
@@ -208,7 +204,10 @@
                     } else {
                         //continue closing in
                         console.log(`community page ${page} was successful`);
-                        findLastPage2_avytegoo(url, false, Math.ceil((lastSuccessful+lastUnsuccessful)/2), lastSuccessful, lastUnsuccessful);
+                        let nextPage = Math.ceil((lastSuccessful+lastUnsuccessful)/2);
+                        if (nextPage == page) nextPage--;
+                        if (nextPage <= 0) return;
+                        findLastPage2_avytegoo(url, false, nextPage, lastSuccessful, lastUnsuccessful);
                     }
                 }
             } else if (data.total_count === 0) {
@@ -224,7 +223,10 @@
             } else {
                 console.log(`community page ${page} was unsuccessful`);
                 lastUnsuccessful = lastUnsuccessful > page || lastUnsuccessful === undefined ? page : lastUnsuccessful;
-                findLastPage2_avytegoo(url, false, Math.ceil((lastSuccessful+lastUnsuccessful)/2), lastSuccessful, lastUnsuccessful);
+                let nextPage = Math.ceil((lastSuccessful+lastUnsuccessful)/2)
+                if (nextPage == page) nextPage--;
+                if (nextPage <= 0) return;
+                findLastPage2_avytegoo(url, false, nextPage, lastSuccessful, lastUnsuccessful);
             }
         });
     }
