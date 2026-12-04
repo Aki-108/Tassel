@@ -173,12 +173,12 @@ let extensionsIndex = [
         {
                 "name": "Fort Archive",
                 "id": 12,
-                "version": "1.11",
+                "version": "1.12",
                 "created": 1696333244573,
-                "updated": 1796151041593,
+                "updated": 1796422392824,
                 "author": "Aki108",
                 "description": "See many posts at once.",
-                "src": "https://cdn.jsdelivr.net/gh/Aki-108/Tassel@a3bdb2b566fdc36fe808ebbda2f644df180b1623/extensions/FortArchive/FortArchive.js",
+                "src": "https://cdn.jsdelivr.net/gh/Aki-108/Tassel@f9b9ad9fe67be1383f9172b020bdde08bb6d44e5/extensions/FortArchive/FortArchive.js",
                 "css": "https://cdn.jsdelivr.net/gh/Aki-108/Tassel@1aa13e7035465a391858b14e85ec3e11ef2a00f3/extensions/FortArchive/FortArchive.css",
                 "post": "https://www.pillowfort.social/posts/3798470",
                 "features": [

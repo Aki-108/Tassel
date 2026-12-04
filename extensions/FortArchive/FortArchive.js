@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Fort Archive
-// @version      1.11
+// @version      1.12
 // @description  View lots of posts at once.
 // @author       Aki108
 // @match        https://www.pillowfort.social/*
@@ -176,8 +176,11 @@
         });
     }
 
-    function findLastPage2_avytegoo(url, initial, page, lastSuccessful, lastUnsuccessful) {
-        if (page === 1) return;
+    function findLastPage2_avytegoo(url, initial, page = undefined, lastSuccessful = undefined, lastUnsuccessful = undefined) {
+        if (page === 1) {
+            console.error("stopped community pages at 1");
+            return;
+        }
         if (page === undefined || isNaN(page)) page = 1;
         $.getJSON(`${url}?p=${page}`, function(data) {
             console.log("loading community page", page);
@@ -185,11 +188,13 @@
                 lastSuccessful = lastSuccessful < page || lastSuccessful === undefined ? page : lastSuccessful;
                 if (initial) {
                     //continue expanding
+                    console.log("skipping 50 community pages");
                     findLastPage2_avytegoo(url, initial, page + 50, lastSuccessful);
                 } else {
                     if (lastSuccessful === lastUnsuccessful-1) {
                         //done
                         if (url.search("community_posts") > 0) {
+                            console.log(`found ${lastSuccessful} community pages`);
                             lastPageComm = lastSuccessful;
                             let frame = document.getElementById("tasselFortArchiveBeforeStart");
                             frame.getElementsByTagName("input")[2].value = 1;
@@ -202,12 +207,14 @@
                         } else lastPage = lastSuccessful;
                     } else {
                         //continue closing in
+                        console.log(`community page ${page} was successful`);
                         findLastPage2_avytegoo(url, false, Math.ceil((lastSuccessful+lastUnsuccessful)/2), lastSuccessful, lastUnsuccessful);
                     }
                 }
             } else if (data.total_count === 0) {
                 //done with no pages
                 if (url.search("community_posts") > 0) {
+                    console.log("there are no community pages");
                     lastPageComm = 0;
                     let frame = document.getElementById("tasselFortArchiveBeforeStart");
                     frame.getElementsByTagName("input")[2].value = 0;
@@ -215,6 +222,7 @@
                     frame.getElementsByClassName("tasselFortArchiveLoading")[0].innerHTML = "<p><b>none</b></p><br>";
                 } else lastPage = lastSuccessful;
             } else {
+                console.log(`community page ${page} was unsuccessful`);
                 lastUnsuccessful = lastUnsuccessful > page || lastUnsuccessful === undefined ? page : lastUnsuccessful;
                 findLastPage2_avytegoo(url, false, Math.ceil((lastSuccessful+lastUnsuccessful)/2), lastSuccessful, lastUnsuccessful);
             }
@@ -467,6 +475,7 @@
     }
 
     function prepareDownloader_avytegoo() {
+        console.log("loading the downloader settings");
         findLastPage2_avytegoo(`${document.URL}/community_posts/json/`, true);
         initDownloader_avytegoo();
     }
@@ -515,7 +524,7 @@
                     <input id="tasselFortArchiveEndPageComm" value="${lastPageComm}" type="number" min="0" max="${lastPageComm}">
                 </label>
                 <div class="tasselFortArchiveLoading">
-                    <div></div>
+                    <div id="tasselFortArchiveCommunityLoading" style="cursor: pointer;"></div>
                 </div>
                 <p>Set "from page" and "to page" to 0 to not download.</p>
                 <hr>
@@ -581,6 +590,10 @@
             redirect.innerHTML = `if (document.URL.search("file:///") === 0) window.location.href = document.URL.substring(0, document.URL.search("\\\\.")) + "_files/saved_resource.html";`;
             document.head.appendChild(redirect);
             nextDownload_avytegoo();
+        });
+        document.getElementById("tasselFortArchiveCommunityLoading").addEventListener("click", function() {
+            console.log("restarting loading community pages");
+            findLastPage2_avytegoo(`${document.URL}/community_posts/json/`, true);
         });
 
         let instructions = document.createElement("section");
